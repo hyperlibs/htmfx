@@ -4,7 +4,7 @@
   <a href="https://github.com/hyperlibs/htmFX">
     <img src="https://img.shields.io/badge/htmFX-v1.0.0-6366f1?style=for-the-badge&logo=webgl&logoColor=white" alt="htmFX Version">
   </a>
-  <a href="https://github.com/hyperlibs/htmxpro">
+  <a href="https://github.com/hyperlibs/hyperstackhtmx">
     <img src="https://img.shields.io/badge/HTMX_PRO-Companion-06b6d4?style=for-the-badge" alt="HTMX PRO Companion">
   </a>
   <a href="https://bundlephobia.com">
@@ -19,7 +19,7 @@
 
 ## 🚀 Overview
 
-`htmFX` is a lightweight (~17.6KB gzipped), declarative 3D, WebGPU, and spatial simulation engine companion for [`HTMX PRO`](https://github.com/hyperlibs/htmxpro).
+`htmFX` is a lightweight (~17.6KB gzipped), declarative 3D, WebGPU, and spatial simulation engine companion for [`HTMX PRO`](https://github.com/hyperlibs/hyperstackhtmx).
 
 It eliminates 400-line Three.js boilerplate in favor of custom declarative HTML elements (`<hx-viewport>`, `<hx-mesh>`, `<hx-particle>`, `<hx-light>`, `<hx-emitter>`, `<hx-terrain>`) and flat `.mx` spatial coordinate grammar.
 

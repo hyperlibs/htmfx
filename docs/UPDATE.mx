@@ -2,8 +2,8 @@
   event_bus: UPDATE.mx
   timestamp: 2026-09-13T00:55:00Z
   ecosystem: hyperlibs
-  source_repo: hyperlibs/htmxpro
-  target_repos: [hyperlibs/htmxpro, hyperlibs/HMLR, hyperlibs/htmfx]
+  source_repo: hyperlibs/hyperstackhtmx
+  target_repos: [hyperlibs/hyperstackhtmx, hyperlibs/HMLR, hyperlibs/htmfx]
   version: 3.2.0
   status: ACTIVE_AND_SYNCHRONIZED
 

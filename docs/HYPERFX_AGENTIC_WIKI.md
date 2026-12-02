@@ -30,7 +30,7 @@ Modern 3D web development is plagued by two extremes:
 ```
 ┌─────────────────────────────────────────────────────────────────────────────┐
 │                          1. REACTIVE HYPERMEDIA LAYER                       │
-│           HTMX PRO (github.com/hyperlibs/htmxpro) — 40KB Gzipped            │
+│        HTMX PRO (github.com/hyperlibs/hyperstackhtmx) — 40KB Gzipped        │
 │  • HxBolt Signals & Reactive State Management                               │
 │  • 120 FPS High-Frequency Game Loop Ticker (HxBolt.ticker)                  │
 │  • Server-Driven State Morphing (hx-swap, hx-get, hx-trigger)               │
