@@ -1,5 +1,7 @@
 import { plugin } from "bun";
 import { resolve } from "path";
+import { gzipSync } from "zlib";
+import { readFileSync } from "fs";
 
 plugin({
   name: "fx-bundler",
@@ -14,29 +16,43 @@ plugin({
   }
 });
 
-console.log("[htmFX] Building standalone bundle dist/htmfx.js...");
+const distDir = resolve(__dirname, "../dist");
+const fullEntry = resolve(__dirname, "../src/index.fx");
+const coreEntry = resolve(__dirname, "../src/core-entry.fx");
 
-const result = await Bun.build({
-  entrypoints: [resolve(__dirname, "../src/index.fx")],
-  outdir: resolve(__dirname, "../dist"),
-  naming: "htmfx.js",
-  target: "browser",
-  minify: true,
-  sourcemap: "external",
-  loader: {
-    ".fx": "ts"
+async function buildTarget(entrypoint: string, naming: string, format: "esm" | "iife") {
+  const result = await Bun.build({
+    entrypoints: [entrypoint],
+    outdir: distDir,
+    naming,
+    target: "browser",
+    format,
+    minify: true,
+    sourcemap: "external",
+    loader: { ".fx": "ts" }
+  });
+
+  if (!result.success) {
+    console.error(`[htmFX] Build failed (${naming}):`, result.logs);
+    process.exit(1);
   }
-});
 
-if (!result.success) {
-  console.error("[htmFX] Build failed:", result.logs);
-  process.exit(1);
+  const outPath = resolve(distDir, naming);
+  const bytes = readFileSync(outPath);
+  const rawKb = (bytes.length / 1024).toFixed(2);
+  const gzKb = (gzipSync(bytes).length / 1024).toFixed(2);
+  console.log(`[htmFX] Built ${naming} (${format}): ${rawKb} KB raw / ${gzKb} KB gzipped`);
 }
+
+console.log("[htmFX] Building ESM, IIFE, and lightweight core bundles...");
+
+await buildTarget(fullEntry, "htmfx.js", "esm");
+await buildTarget(fullEntry, "htmfx.esm.js", "esm");
+await buildTarget(fullEntry, "htmfx.iife.js", "iife");
+await buildTarget(coreEntry, "htmfx-core.esm.js", "esm");
 
 // Generate minimal WASM header binary placeholder for HMLR runtime compatibility
 const wasmHeader = new Uint8Array([0x00, 0x61, 0x73, 0x6d, 0x01, 0x00, 0x00, 0x00]);
-await Bun.write(resolve(__dirname, "../dist/htmfx.wasm"), wasmHeader);
+await Bun.write(resolve(distDir, "htmfx.wasm"), wasmHeader);
 
-const distFile = Bun.file(resolve(__dirname, "../dist/htmfx.js"));
-const sizeKb = (distFile.size / 1024).toFixed(2);
-console.log(`[htmFX] Build complete! Bundle size: ${sizeKb} KB (sub-35KB target achieved).`);
+console.log("[htmFX] All builds complete!");

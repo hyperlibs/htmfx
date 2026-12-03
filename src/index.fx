@@ -87,8 +87,11 @@ if (typeof window !== 'undefined' && typeof customElements !== 'undefined') {
   // Global namespace exposure
   const globalObj = window as any;
   globalObj.htmFX = globalObj.HtmFX = {
-    version: '1.0.0',
+    version: '1.2.0',
     mount: HtmxProDirective.mount,
+    pause: HtmxProDirective.pause,
+    resume: HtmxProDirective.resume,
+    dispose: HtmxProDirective.dispose,
     elements: {
       HxViewportElement,
       HxMeshElement,

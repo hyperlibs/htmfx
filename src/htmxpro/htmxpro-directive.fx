@@ -25,8 +25,8 @@ export class HtmxProDirective {
 
     const win = window as any;
 
-    // Direct registration with HTMX PRO directive pipeline
-    const htmxEngine = win.HTMXPRO;
+    // Direct registration with Hyperstack / HTMX PRO directive pipeline
+    const htmxEngine = win.Hyperstack || win.HTMXPRO;
     if (htmxEngine && typeof htmxEngine.directive === 'function') {
       htmxEngine.directive('3d', (el: HTMLElement, binding: any) => {
         HtmxProDirective.mount(el, binding);
@@ -72,7 +72,7 @@ export class HtmxProDirective {
       const canvasEl = el as HTMLCanvasElement;
       let engine = (canvasEl as any).__htmfx_engine as Engine | undefined;
 
-      if (!engine) {
+      if (!engine || engine.isDisposed) {
         engine = new Engine(canvasEl);
         (canvasEl as any).__htmfx_engine = engine;
         HtmxProDirective.registerEngine(engine);
@@ -117,5 +117,28 @@ export class HtmxProDirective {
     }
 
     return null;
+  }
+
+  static pause(el: HTMLElement): void {
+    const vp = el as any;
+    if (typeof vp.pause === 'function') vp.pause();
+    else if (vp.__htmfx_engine?.pause) vp.__htmfx_engine.pause();
+  }
+
+  static resume(el: HTMLElement): void {
+    const vp = el as any;
+    if (typeof vp.resume === 'function') vp.resume();
+    else if (vp.__htmfx_engine?.resume) vp.__htmfx_engine.resume();
+  }
+
+  static dispose(el: HTMLElement): void {
+    const vp = el as any;
+    if (typeof vp.dispose === 'function') {
+      vp.dispose();
+    } else if (vp.__htmfx_engine) {
+      HtmxProDirective.unregisterEngine(vp.__htmfx_engine);
+      vp.__htmfx_engine.dispose?.();
+      delete vp.__htmfx_engine;
+    }
   }
 }

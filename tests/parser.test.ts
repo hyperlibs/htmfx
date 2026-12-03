@@ -68,4 +68,41 @@ describe('MxGrammarParser', () => {
     expect(parsed.entities[0].anchor?.type).toBe('pin');
     expect(parsed.entities[1].anchor?.type).toBe('3d');
   });
+
+  it('parses @meta, @type, pipe tables with \\|, \\n, \\\\ escaping and serializes losslessly', () => {
+    const mxDoc = [
+      '@meta',
+      '  project: SchoolSite',
+      '  version: 1.0.0',
+      '',
+      '@type LoadMode = visible* | click | idle',
+      '',
+      '## Spatial Blocks | @model BlockRow',
+      '| id | props | notes |',
+      '| :--- | :--- | :--- |',
+      '| hero-1 | a\\|b | line1\\nline2\\\\end |',
+      '| empty-1 |  | ok |',
+      '',
+      '@pin[top-right]',
+      '@diag FX-0000: OK'
+    ].join('\n');
+
+    const doc = MxGrammarParser.parse(mxDoc);
+    expect(doc.meta.project).toBe('SchoolSite');
+    expect(doc.types.LoadMode.defaultValue).toBe('visible');
+    expect(doc.types.LoadMode.values).toEqual(['visible', 'click', 'idle']);
+    expect(doc.tables.length).toBe(1);
+    expect(doc.tables[0].model).toBe('BlockRow');
+    expect(doc.tables[0].rows[0].props).toBe('a|b');
+    expect(doc.tables[0].rows[0].notes).toBe('line1\nline2\\end');
+    expect(doc.tables[0].rows[1].props).toBe('');
+    expect(doc.diags.length).toBe(1);
+    expect(doc.diags[0].code).toBe('FX-0000');
+
+    const roundTrip = MxGrammarParser.serialize(doc);
+    expect(roundTrip).toContain('a\\|b');
+    expect(roundTrip).toContain('line1\\nline2\\\\end');
+    expect(roundTrip).toContain('@pin[top-right]');
+    expect(roundTrip).toContain('@diag FX-0000: OK');
+  });
 });

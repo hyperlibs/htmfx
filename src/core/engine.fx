@@ -76,9 +76,13 @@ export class Engine {
   } = {};
 
   isRunning: boolean = false;
+  isPaused: boolean = false;
+  isDisposed: boolean = false;
+  interactive: boolean = true;
   animationFrameId: number = 0;
   lastTime: number = 0;
   totalTime: number = 0;
+  private cleanupListeners: (() => void) | null = null;
 
   constructor(canvas: HTMLCanvasElement) {
     this.canvas = canvas;
@@ -361,6 +365,62 @@ export class Engine {
     cancelAnimationFrame(this.animationFrameId);
   }
 
+  pause(): void {
+    this.isPaused = true;
+    this.stop();
+  }
+
+  resume(): void {
+    if (this.isDisposed) return;
+    this.isPaused = false;
+    this.start();
+  }
+
+  dispose(): void {
+    if (this.isDisposed) return;
+    this.isDisposed = true;
+    this.stop();
+
+    if (this.cleanupListeners) {
+      this.cleanupListeners();
+      this.cleanupListeners = null;
+    }
+
+    const gl = this.gl;
+    if (gl) {
+      for (const emitter of this.particleEmitters) {
+        if (emitter.glBuffers) {
+          gl.deleteVertexArray(emitter.glBuffers.vao);
+          gl.deleteBuffer(emitter.glBuffers.posVbo);
+          gl.deleteBuffer(emitter.glBuffers.colVbo);
+          gl.deleteBuffer(emitter.glBuffers.sizeVbo);
+        }
+      }
+      this.particleEmitters = [];
+
+      const disposeNodeBuffers = (node: SceneNode) => {
+        if (node.glBuffers) {
+          gl.deleteVertexArray(node.glBuffers.vao);
+          gl.deleteBuffer(node.glBuffers.posVbo);
+          gl.deleteBuffer(node.glBuffers.normVbo);
+          gl.deleteBuffer(node.glBuffers.uvVbo);
+          gl.deleteBuffer(node.glBuffers.ibo);
+        }
+        node.children.forEach(disposeNodeBuffers);
+      };
+      disposeNodeBuffers(this.rootNode);
+
+      if (this.programs.standard) gl.deleteProgram(this.programs.standard);
+      if (this.programs.hologram) gl.deleteProgram(this.programs.hologram);
+      if (this.programs.particle) gl.deleteProgram(this.programs.particle);
+
+      const loseCtx = gl.getExtension('WEBGL_lose_context');
+      if (loseCtx) {
+        loseCtx.loseContext();
+      }
+    }
+  }
+
   tick(dt: number, time?: number): void {
     if (time !== undefined) {
       this.lastTime = time;
@@ -493,28 +553,42 @@ export class Engine {
     let lastX = 0;
     let lastY = 0;
 
-    this.canvas.addEventListener('pointerdown', (e) => {
+    const onPointerDown = (e: PointerEvent) => {
+      if (!this.interactive) return;
       isDragging = true;
       lastX = e.clientX;
       lastY = e.clientY;
-    });
+    };
 
-    window.addEventListener('pointermove', (e) => {
-      if (!isDragging) return;
+    const onPointerMove = (e: PointerEvent) => {
+      if (!this.interactive || !isDragging) return;
       const dx = e.clientX - lastX;
       const dy = e.clientY - lastY;
       lastX = e.clientX;
       lastY = e.clientY;
       this.camera.handleMouseDrag(dx, dy);
-    });
+    };
 
-    window.addEventListener('pointerup', () => {
+    const onPointerUp = () => {
       isDragging = false;
-    });
+    };
 
-    this.canvas.addEventListener('wheel', (e) => {
+    const onWheel = (e: WheelEvent) => {
+      if (!this.interactive) return;
       e.preventDefault();
       this.camera.handleZoom(e.deltaY);
-    }, { passive: false });
+    };
+
+    this.canvas.addEventListener('pointerdown', onPointerDown);
+    window.addEventListener('pointermove', onPointerMove);
+    window.addEventListener('pointerup', onPointerUp);
+    this.canvas.addEventListener('wheel', onWheel, { passive: false });
+
+    this.cleanupListeners = () => {
+      this.canvas.removeEventListener('pointerdown', onPointerDown);
+      window.removeEventListener('pointermove', onPointerMove);
+      window.removeEventListener('pointerup', onPointerUp);
+      this.canvas.removeEventListener('wheel', onWheel);
+    };
   }
 }

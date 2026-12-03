@@ -34,14 +34,35 @@ export class HtmxBridge {
       });
     }
 
+    const disposeInSubtree = (root: any) => {
+      if (!root) return;
+      if (typeof root.dispose === 'function') {
+        root.dispose();
+      } else if (root.__htmfx_engine && typeof root.__htmfx_engine.dispose === 'function') {
+        root.__htmfx_engine.dispose();
+        delete root.__htmfx_engine;
+      }
+      const viewports = root.querySelectorAll?.('hx-viewport, canvas') || [];
+      viewports.forEach((vp: any) => {
+        if (typeof vp.dispose === 'function') {
+          vp.dispose();
+        } else if (vp.__htmfx_engine && typeof vp.__htmfx_engine.dispose === 'function') {
+          vp.__htmfx_engine.dispose();
+          delete vp.__htmfx_engine;
+        }
+      });
+    };
+
     const win = window as any;
     if (win.htmx && typeof win.htmx.defineExtension === 'function') {
       win.htmx.defineExtension('htmfx', {
         onEvent: (name: string, evt: any) => {
-          if (name === 'htmx:afterSwap' || name === 'htmx:afterSettle') {
-            const target = evt.detail.target;
+          if (name === 'htmx:beforeCleanupElement' || name === 'htmx:beforeSwap') {
+            disposeInSubtree(evt.detail?.elt || evt.detail?.target);
+          } else if (name === 'htmx:afterSwap' || name === 'htmx:afterSettle') {
+            const target = evt.detail?.target;
             if (target) {
-              const viewports = target.querySelectorAll('hx-viewport');
+              const viewports = target.querySelectorAll?.('hx-viewport') || [];
               viewports.forEach((vp: any) => {
                 if (typeof vp.refreshScene === 'function') {
                   vp.refreshScene();
@@ -53,6 +74,14 @@ export class HtmxBridge {
         }
       });
     }
+
+    document.addEventListener('htmx:beforeCleanupElement', (e: any) => {
+      disposeInSubtree(e.detail?.elt || e.target);
+    });
+
+    document.addEventListener('htmx:beforeSwap', (e: any) => {
+      disposeInSubtree(e.detail?.target);
+    });
 
     document.addEventListener('htmx:afterSwap', (e: any) => {
       const target = e.detail?.target;

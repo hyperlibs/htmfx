@@ -8,7 +8,7 @@
     <img src="https://img.shields.io/badge/HTMX_PRO-Companion-06b6d4?style=for-the-badge" alt="HTMX PRO Companion">
   </a>
   <a href="https://bundlephobia.com">
-    <img src="https://img.shields.io/badge/bundle_size-~17.6KB_gzipped-10b981?style=for-the-badge" alt="Bundle Size">
+    <img src="https://img.shields.io/badge/bundle_size-17.5KB_core_%7C_37.1KB_full_gzipped-10b981?style=for-the-badge" alt="Bundle Size">
   </a>
   <a href="https://opensource.org/licenses/MIT">
     <img src="https://img.shields.io/badge/license-MIT-blue.svg?style=for-the-badge" alt="License">
@@ -19,7 +19,7 @@
 
 ## 🚀 Overview
 
-`htmFX` is a lightweight (~17.6KB gzipped), declarative 3D, WebGPU, and spatial simulation engine companion for [`HTMX PRO`](https://github.com/hyperlibs/hyperstackhtmx).
+`htmFX` is a lightweight (**17.5KB gzipped** `htmfx-core.esm.js` / **37.1KB gzipped** full `htmfx.esm.js` & `htmfx.iife.js`), declarative 3D, WebGPU, and spatial simulation engine companion for [`HTMX PRO`](https://github.com/hyperlibs/hyperstackhtmx).
 
 It eliminates 400-line Three.js boilerplate in favor of custom declarative HTML elements (`<hx-viewport>`, `<hx-mesh>`, `<hx-particle>`, `<hx-light>`, `<hx-emitter>`, `<hx-terrain>`) and flat `.mx` spatial coordinate grammar.
 
