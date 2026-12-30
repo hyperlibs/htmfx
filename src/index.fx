@@ -53,10 +53,11 @@ import { HxCameraElement } from './elements/hx-camera.fx';
 import { HxAudioElement } from './elements/hx-audio.fx';
 import { HxColliderElement } from './elements/hx-collider.fx';
 import { HtmxBridge } from './htmx/htmx-bridge.fx';
-import { HtmxProDirective } from './htmxpro/htmxpro-directive.fx';
+import { HtmxProDirective, SPATIAL_MOUNT_SELECTORS } from './htmxpro/htmxpro-directive.fx';
 
 export {
   HtmxProDirective,
+  SPATIAL_MOUNT_SELECTORS,
   HxViewportElement,
   HxMeshElement,
   HxParticleElement,
@@ -88,10 +89,16 @@ if (typeof window !== 'undefined' && typeof customElements !== 'undefined') {
   const globalObj = window as any;
   globalObj.htmFX = globalObj.HtmFX = {
     version: '1.2.0',
+    selectors: SPATIAL_MOUNT_SELECTORS,
     mount: HtmxProDirective.mount,
+    mountAll: HtmxProDirective.mountAll,
+    clearFallback: HtmxProDirective.clearFallback,
     pause: HtmxProDirective.pause,
     resume: HtmxProDirective.resume,
     dispose: HtmxProDirective.dispose,
+    applyStreamPatch: HtmxBridge.applyStreamPatch,
+    applyStreamPatches: HtmxBridge.applyStreamPatches,
+    decodeHyHookFrame: HtmxBridge.decodeHyHookFrame,
     elements: {
       HxViewportElement,
       HxMeshElement,

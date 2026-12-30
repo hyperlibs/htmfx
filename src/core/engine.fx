@@ -343,9 +343,17 @@ export class Engine {
   }
 
   start(): void {
-    if (this.isRunning) return;
+    if (this.isRunning || this.isDisposed) return;
     this.isRunning = true;
     this.lastTime = performance.now();
+
+    // Override requestAnimationFrame with HxBolt.ticker when htmx-bolt.js is present
+    const win = typeof window !== 'undefined' ? (window as any) : null;
+    if (win?.HxBolt?.ticker && typeof win.HxBolt.ticker.subscribe === 'function') {
+      this.animationFrameId = 0;
+      return;
+    }
+
     const loop = (time: number) => {
       if (!this.isRunning) return;
       const dt = Math.min(0.1, (time - this.lastTime) / 1000.0);
@@ -362,7 +370,10 @@ export class Engine {
 
   stop(): void {
     this.isRunning = false;
-    cancelAnimationFrame(this.animationFrameId);
+    if (this.animationFrameId) {
+      cancelAnimationFrame(this.animationFrameId);
+      this.animationFrameId = 0;
+    }
   }
 
   pause(): void {

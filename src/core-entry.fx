@@ -28,10 +28,11 @@ import { HxParticleElement } from './elements/hx-particle.fx';
 import { HxEmitterElement } from './elements/hx-emitter.fx';
 import { HxLightElement } from './elements/hx-light.fx';
 import { HtmxBridge } from './htmx/htmx-bridge.fx';
-import { HtmxProDirective } from './htmxpro/htmxpro-directive.fx';
+import { HtmxProDirective, SPATIAL_MOUNT_SELECTORS } from './htmxpro/htmxpro-directive.fx';
 
 export {
   HtmxProDirective,
+  SPATIAL_MOUNT_SELECTORS,
   HxViewportElement,
   HxParticleElement,
   HxEmitterElement,
@@ -50,10 +51,16 @@ if (typeof window !== 'undefined' && typeof customElements !== 'undefined') {
   const globalObj = window as any;
   globalObj.htmFX = globalObj.HtmFX = {
     version: '1.2.0-core',
+    selectors: SPATIAL_MOUNT_SELECTORS,
     mount: HtmxProDirective.mount,
+    mountAll: HtmxProDirective.mountAll,
+    clearFallback: HtmxProDirective.clearFallback,
     pause: HtmxProDirective.pause,
     resume: HtmxProDirective.resume,
     dispose: HtmxProDirective.dispose,
+    applyStreamPatch: HtmxBridge.applyStreamPatch,
+    applyStreamPatches: HtmxBridge.applyStreamPatches,
+    decodeHyHookFrame: HtmxBridge.decodeHyHookFrame,
     elements: {
       HxViewportElement,
       HxParticleElement,
